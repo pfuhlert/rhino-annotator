@@ -20,6 +20,12 @@ Moving around an image follows [OpenSeadragon](https://openseadragon.github.io/)
 
 With the brush, `Ctrl`/`⌘`+click selects the mask under the pointer, of any class shown; with the other tools a click selects a mask of the active class. `Delete` or `Backspace` removes it and `Ctrl`/`⌘`+`Z` brings it back. Touching brush strokes of one class are one mask.
 
+## Display
+
+**Levels** (contrast icon in the bottom toolbar) shows the brightness histogram of what is on screen. Drag the black and white points to stretch the contrast, **Auto** clips the darkest and brightest 0.5 %, and **Reset** goes back to the full range. Only the display changes: masks, exports and AI inputs use the original pixels. The setting is kept in the browser and applies to every image.
+
+The structure list beside the image folds to its header with the chevron and moves anywhere by its grip; double-click the grip to put it back. Both are remembered in the browser.
+
 ## Complete images
 
 **Mark complete** at the bottom of the structure column (key `C`) says an image's masks are finished: every structure on it is masked, and what is left unmasked is background. The image list shows a green double tick, and the CSV export has one row of type `complete` per marked image, including images with no masks. Marks are shared like annotations in shared projects.

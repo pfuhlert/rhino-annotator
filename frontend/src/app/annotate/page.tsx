@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiCursorStatus } from "@/components/AiCursorStatus";
 import { BrushSizeControl } from "@/components/BrushSizeControl";
+import { LevelsControl } from "@/components/LevelsControl";
 import { BRUSH_DEFAULT } from "@/lib/brush";
 import PatchCanvas, { type AnnotatorApi } from "@/components/PatchCanvas";
 import ProjectsPanel, { expanded } from "@/components/ProjectsPanel";
@@ -46,6 +47,7 @@ import {
   setRequestProject,
 } from "@/lib/api";
 import type { Tool } from "@/lib/draw";
+import { setLevels, useLevels } from "@/lib/levels";
 import { nextColor, pickerJobs } from "@/lib/projects";
 import { createAnnotationSync } from "@/lib/annotation-sync";
 import { useAi } from "@/lib/use-ai";
@@ -59,7 +61,7 @@ import { errorMessage } from "@/lib/utils";
 
 const FAILURE_MESSAGE_MS = 5000;
 
-type Menu = "job" | "tool" | "size";
+type Menu = "job" | "tool" | "size" | "levels";
 
 // The server is still listing the folder's images.
 function isIndexing(error: unknown) {
@@ -146,6 +148,8 @@ function Editor({
   const [marks, setMarks] = useState<Element[]>([]);
   const [scores, setScores] = useState<Scores>({});
   const [complete, setComplete] = useState(false);
+  const levels = useLevels();
+  const [histogramCounts, setHistogramCounts] = useState<number[] | null>(null);
   const [chosenScoreId, setScoreId] = useState<number | null>(null);
   const lastDigit = useRef<DigitState>(null);
   const [chosenMode, setMode] = useState<EditorMode>("masks");
@@ -849,6 +853,8 @@ function Editor({
             key={`${patch.id}:${openCount}`}
             image={patch.image}
             initialView={initialView}
+            levels={levels}
+            onHistogram={setHistogramCounts}
             onVisibleChange={(rect) =>
               setView({ patchId: patch.id, rect, prepare: patch.image.prepare_view })
             }
@@ -1052,6 +1058,13 @@ function Editor({
                   </>
                 )}
                 <ToolbarDivider />
+                <LevelsControl
+                  value={levels}
+                  onChange={setLevels}
+                  counts={histogramCounts}
+                  open={openMenu === "levels"}
+                  onOpenChange={toggleMenu("levels")}
+                />
                 <ToolbarButton
                   data-testid="next"
                   label="Next"
